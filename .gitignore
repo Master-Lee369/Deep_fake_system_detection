@@ -1,0 +1,25 @@
+# Environments
+venv/
+env/
+.env
+.venv
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Application specific
+uploads/
+*.mp4
+*.h5
+*.txt
+
+# IDE
+.vscode/
+.idea/
+
+# Database
+*.sqlite3
+*.db

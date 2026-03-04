@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DDformer | Deepfake Detection System</title>
+    <!-- Google Fonts for Premium Typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="logo">
+                <i class="fa-solid fa-shield-halved"></i>
+                <span>DDformer</span>
+            </div>
+            <ul class="nav-links">
+                <li class="active"><a href="#"><i class="fa-solid fa-house"></i> Dashboard</a></li>
+                <li><a href="#"><i class="fa-solid fa-chart-line"></i> Analytics</a></li>
+                <li><a href="#"><i class="fa-solid fa-database"></i> Database</a></li>
+                <li><a href="#"><i class="fa-solid fa-gear"></i> Settings</a></li>
+            </ul>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header>
+                <h1>Multimodal Deepfake Analysis</h1>
+                <p>Upload a media file to leverage the DDformer cross-attention network.</p>
+            </header>
+
+            <div class="dashboard-grid">
+                
+                <!-- Left Column: Upload & Live Analysis -->
+                <div class="col-left">
+                    <!-- Upload Card -->
+                    <div class="glass-card upload-section">
+                        <h2><i class="fa-solid fa-cloud-arrow-up"></i> Upload Media</h2>
+                        <div class="drop-zone" id="drop-zone">
+                            <i class="fa-regular fa-file-video"></i>
+                            <p>Drag & Drop your video/audio file here</p>
+                            <span class="file-info" id="file-info">or click to browse</span>
+                            <input type="file" id="file-input" accept=".mp4,.avi,.mov,.wav,.mp3" hidden>
+                        </div>
+                        <button class="btn-primary" id="analyze-btn" disabled>
+                            <span class="btn-text">Analyze Media</span>
+                            <div class="spinner" id="btn-spinner"></div>
+                        </button>
+                    </div>
+
+                    <!-- Safety Alert Component (Hidden by default) -->
+                    <div class="safety-alert hidden" id="safety-alert">
+                        <div class="alert-icon">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                        <div class="alert-content">
+                            <h3>THREAT DETECTED</h3>
+                            <p>This media contains synthetically generated content.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Results & History -->
+                <div class="col-right">
+                    <!-- Live Results Card -->
+                    <div class="glass-card results-section disabled" id="results-card">
+                        <h2><i class="fa-solid fa-microchip"></i> DDformer Analysis</h2>
+                        
+                        <div class="status-banner" id="status-banner">
+                            AWAITING UPLOAD
+                        </div>
+
+                        <!-- Modality Breakdown -->
+                        <div class="modality-grid">
+                            <div class="modality-card visual" id="modality-video">
+                                <i class="fa-solid fa-video"></i>
+                                <h4>Video Modality</h4>
+                                <div class="modality-status" id="video-status">--</div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="video-progress" style="width: 0%;"></div>
+                                </div>
+                                <span class="conf-percent" id="video-conf-text">0%</span>
+                            </div>
+                            <div class="modality-card acoustic" id="modality-audio">
+                                <i class="fa-solid fa-waveform-lines"></i>
+                                <h4>Audio Modality</h4>
+                                <div class="modality-status" id="audio-status">--</div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="audio-progress" style="width: 0%;"></div>
+                                </div>
+                                <span class="conf-percent" id="audio-conf-text">0%</span>
+                            </div>
+                        </div>
+
+                        <div class="overall-score">
+                            <span>Overall Model Confidence</span>
+                            <span class="score-value" id="overall-conf-text">0.00</span>
+                        </div>
+                    </div>
+
+                    <!-- Real-Time History DB Log -->
+                    <div class="glass-card history-section">
+                        <h2><i class="fa-solid fa-clock-rotate-left"></i> Recent Detections</h2>
+                        <div class="table-container">
+                            <table class="history-table">
+                                <thead>
+                                    <tr>
+                                        <th>File</th>
+                                        <th>Result</th>
+                                        <th>Confidence</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for log in logs %}
+                                    <tr class="{{ 'row-fake' if 'FAKE' in log.classification_status else 'row-real' }}">
+                                        <td>{{ log.input_file[:15] }}...</td>
+                                        <td>
+                                            <span class="badge {{ 'badge-danger' if 'FAKE' in log.classification_status else 'badge-success' }}">
+                                                {{ log.classification_status }}
+                                            </span>
+                                        </td>
+                                        <td>{{ "%.2f"|format(log.overall_confidence * 100) }}%</td>
+                                    </tr>
+                                    {% else %}
+                                    <tr>
+                                        <td colspan="3" class="empty-state">No recent scans found.</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
